@@ -4,7 +4,7 @@ slug: rf-awareness-sensor
 date: 2026-12-16
 category: Security
 tags: [ESP32, BLE, WiFi, surveillance, ALPR, proposal]
-summary: "Phones can't reliably tell you what's broadcasting around you, and the tools that try are closed, Android-only, or both. Airwitness is a plan for a cheap, open ESP32 sensor that can. This post covers who it's for, what it would and wouldn't do, and how it might pay for its own parts."
+summary: "Phones can't reliably tell you what's broadcasting around you. Airwitness is a plan for a cheap, open ESP32 sensor that can. This post covers who it's for, what it would and wouldn't do, what already exists, and how it might pay for its own parts. Corrected 2026-12-18."
 ---
 
 Everything around you is talking. Body cameras, dash-cam routers, license
@@ -21,6 +21,15 @@ trust. I'm publishing it before
 writing the firmware so people can tell me what I've got wrong.
 
 *Written 2026-12-16. Prices and project names are as of that date.*
+
+*Corrected 2026-12-18. The first version said the tools that try to do this
+are "closed, Android-only, or both." That was wrong:
+[beacons](https://github.com/soyboitech/beacons) is open source, has iOS and
+Android apps, and sells hardware. This version adds a section on existing
+projects, corrects what a single ESP32 can do, drops a distance estimate the
+hardware can't support, and fixes a web fallback that wouldn't have worked on
+an iPhone. The full list is at the end. Thanks to the reader who sent a
+detailed review.*
 
 ---
 
@@ -91,14 +100,41 @@ throttling off in developer options, but most people won't.
 
 So a phone-only tool is either missing on iPhone or half-blind on Android.
 
+# What's already out there
+
+The first version of this post missed the closest existing project.
+[beacons](https://github.com/soyboitech/beacons) is open firmware for ESP32
+boards plus native iOS and Android apps. It detects Flock cameras, Raven
+sensors, body cameras, drones, smart glasses and Bluetooth trackers, and its
+flagship board pairs a dedicated nRF52840 for Bluetooth with an ESP32-S3 for
+Wi-Fi. That's most of the device I describe below, already shipping.
+
+[FlipDeFlock](https://github.com/ReconGrunt/FlipDeFlock) pairs a Flipper Zero
+with an ESP32 and goes after cameras that randomize their addresses. It
+fingerprints Wi-Fi probe requests by the shape of their information elements,
+which stay the same when the address changes. It's still experimental: in
+v0.98 the project retracted its strongest fingerprint because the same
+signature may come from ordinary consumer hardware. And forks of Flock You
+such as [plume](https://github.com/zmattmanz/Plume) watch the *receiver*
+address of frames sent to a camera, which catches cameras that rarely
+transmit.
+
+None of these projects publishes how often its alerts are right. Confidence
+levels are assigned by judgment. That gap is where I think I can help, and
+it's what the update at the end of this post is about.
+
 # The proposal
 
 Move the listening off the phone and onto a ten-dollar microcontroller.
 
-An ESP32-S3 or C6 can put its Wi-Fi radio in promiscuous mode and scan BLE at
-the same time, with no throttling and with real hardware addresses. It sees
-beacons, probe requests and deauthentication floods that a phone never shows
-you. It runs from a USB battery, lives in a bag or on a dashboard, and talks to
+An ESP32 can put its Wi-Fi radio in promiscuous mode with no throttling and
+with real hardware addresses. It sees beacons, probe requests and
+deauthentication floods that a phone never shows you. It can scan BLE too, but
+Wi-Fi and Bluetooth share one 2.4 GHz radio and take turns, and Espressif's own
+[coexistence table](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32/api-guides/coexist.html)
+rates sniffing Wi-Fi while scanning BLE as "supported, but performance is
+unstable." Expect missed frames. A board with a separate Bluetooth chip avoids
+that, and the ESP32-C5 adds 5 GHz Wi-Fi, where plenty of cameras live. It runs from a USB battery, lives in a bag or on a dashboard, and talks to
 your phone over Bluetooth, which iOS allows. The phone becomes the screen, and
 iPhone owners are no longer left out.
 
@@ -108,7 +144,10 @@ Four pieces:
    a learned baseline for each place so it can tell you what's *new* instead of
    listing everything.
 2. **A small BLE protocol** between the sensor and any client.
-3. **Clients.** An iPhone app first, then Android and a plain web page.
+3. **Clients.** An iPhone app first, then Android. The fallback is a web page
+   served by the sensor over its own Wi-Fi network. Safari on iPhone doesn't
+   support Web Bluetooth, so a Bluetooth web page would leave iPhone owners out
+   again.
 4. **An open signature database.** Versioned, documented, with each entry saying
    what it matches, why, and how confident we are. This is the hard part and
    most of the real work.
@@ -126,7 +165,9 @@ In rough order of how much good it does:
   is a real problem for people leaving abusive relationships. The useful signal
   is persistence: *this unknown device has been near you at three places over
   forty minutes.* A sensor that stays in the car and remembers is better at
-  that than a phone that checks occasionally.
+  that than a phone that checks occasionally. The wrinkle is that modern
+  trackers change their Bluetooth address on a schedule, so recognizing "the
+  same device" means matching its advertisement format and behavior over time.
 - **Travelers.** Walk a rental with the sensor in sweep mode and it flags Wi-Fi
   that isn't the host's router, especially names and vendors that belong to
   cheap cameras.
@@ -150,7 +191,10 @@ Being clear about this matters as much as the features.
   what's already being broadcast into public space.
 - **It doesn't decrypt anything** or read anyone's traffic.
 - **It doesn't track people.** It notices devices near *you*. The one
-  persistence feature exists to protect the person carrying the sensor.
+  persistence feature exists to protect the person carrying the sensor. A
+  GPS-tagged log of nearby device addresses is a tracking dataset whatever I
+  intend, so exports hash identifiers by default, logs expire, and raw
+  addresses never leave the device.
 - **It won't map live police positions.** A shared map of *fixed* infrastructure
   such as ALPR cameras is useful public information. A live map of where
   officers are right now is a different thing with different consequences, and
@@ -164,9 +208,11 @@ Being clear about this matters as much as the features.
   trucks, transit buses and utility vans. Axon sells to prisons and private
   security. A manufacturer match is a hint. The app has to say how strong a
   hint, in plain words: *Axon address, Bluetooth, strong signal: probably police
-  equipment within about fifty metres.*
-- **Vendors can respond.** Randomized addresses and renamed networks would break
-  a lot of signatures overnight. That's partly why the database has to be easy
+  equipment, close by.* Signal strength inside a car or a building is too
+  unreliable to turn into metres, so the app won't try.
+- **Vendors can respond.** Randomized addresses and renamed networks break
+  signatures, and community detector projects report that some current Flock
+  cameras already randomize their addresses. That's partly why the database has to be easy
   to update without reflashing.
 - **Most people don't want a list of two hundred devices.** If the tool can't
   tell you what *changed* and why it matters, it's useless to anyone but us.
@@ -202,6 +248,13 @@ is also where most of the good is.
 
 # What happens next
 
+*Update, 2026-12-18.* With beacons already shipping, another detector is less
+useful than measuring the ones that exist. The next step is a field benchmark
+of open-source detectors: recall and false-positive rates with confidence
+intervals, against cameras I've confirmed in person, plus an open format for
+the signatures they use. The firmware milestone below is on hold until that's
+done.
+
 The first milestone is small: firmware on an off-the-shelf ESP32-S3 that
 detects Bluetooth trackers, Remote ID drones and a starter set of documented
 signatures, with a bare-bones web client. No phone app yet, no hardware for
@@ -212,6 +265,22 @@ work with people who'd use this, or think a part of this plan is a bad idea, I'd
 from you before I write any code.
 
 ---
+
+# What changed on 2026-12-18
+
+- Removed the claim that existing tools are closed, Android-only, or both, and
+  added the section on existing projects.
+- Corrected the claim that one ESP32 can sniff Wi-Fi and scan BLE at the same
+  time without penalty.
+- Replaced the "within about fifty metres" example with a signal-strength
+  wording.
+- Replaced the plain web page fallback, which needed Web Bluetooth, with a page
+  served by the sensor over Wi-Fi.
+- Noted that trackers rotate their addresses, which affects the persistence
+  feature.
+- Added logging defaults to the "doesn't track people" point.
+- Noted reports that some Flock cameras already randomize their addresses.
+- Added the update to "What happens next."
 
 *This is a proposal and will change. If Airwitness goes ahead, the
 repository and a follow-up post will be linked here.*
