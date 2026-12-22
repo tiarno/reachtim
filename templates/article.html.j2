@@ -25,15 +25,11 @@
 {% block content %}
 <article class="article">
   <header class="article__head">
-    <p class="eyebrow">
-      <a href="/tech.html">Technical</a>
-      <span aria-hidden="true">/</span>
-      <span class="tag">{{ page.category }}</span>
-    </p>
     <h1>{{ page.title }}</h1>
     <p class="article__summary">{{ page.summary_html | safe }}</p>
     <p class="article__meta">
       <time datetime="{{ page.date.isoformat() }}">{{ page.date | datefmt }}</time>
+      <span class="tag">{{ page.category }}</span>
       {% if page.tags %}
       <span class="article__tags">{{ page.tags | join(' · ') }}</span>
       {% endif %}

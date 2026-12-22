@@ -1,4 +1,5 @@
 {% extends "base.html.j2" %}
+{% from "partials/_media.html.j2" import figure %}
 
 {% block page_title %}{{ site.title }} — {{ site.author }}{% endblock %}
 {% block meta_description %}{{ page.description }}{% endblock %}
@@ -52,13 +53,16 @@
         {% endfor %}
         <span class="lane__more">{{ articles | length }} articles</span>
       {% else %}
+        {% set lead = galleries[0] %}
+        <span class="lane__cover">
+          {{ figure(manifest, lead.dir, lead.cover, "(min-width: 48rem) 16rem, 92vw") }}
+        </span>
         {% for gallery in galleries %}
         <span class="lane__item">{{ gallery.title }}</span>
         {% endfor %}
         <span class="lane__more">{{ galleries | map(attribute='pieces') | map('length') | sum }} pieces</span>
       {% endif %}
     </span>
-    <span class="lane__enter">Enter <span aria-hidden="true">&rarr;</span></span>
   </a>
   {% endfor %}
 </section>

@@ -95,10 +95,20 @@ class Gallery:
     dir: str
     mount: str
     pieces: list[dict] = field(default_factory=list)
+    cover_file: str | None = None
 
     @property
     def url(self) -> str:
         return f"/art/{self.slug}.html"
+
+    @property
+    def cover(self) -> dict:
+        """The piece shown for this collection on the Art and home pages:
+        the one named by `cover:` in the YAML, else the first piece."""
+        for piece in self.pieces:
+            if piece["file"] == self.cover_file:
+                return piece
+        return self.pieces[0]
 
 
 @dataclass
@@ -233,6 +243,9 @@ def load_galleries() -> list[Gallery]:
                 )
             if not piece.get("alt", "").strip():
                 raise ValueError(f"{path.name}: {piece['file']} has no alt text")
+        cover = data.get("cover")
+        if cover and cover not in {p["file"] for p in pieces}:
+            raise ValueError(f"{path.name}: cover {cover} is not one of its pieces")
         galleries.append(
             Gallery(
                 slug=data["slug"],
@@ -246,6 +259,7 @@ def load_galleries() -> list[Gallery]:
                 # the three.
                 mount=str(data.get("mount", "1 / 1")),
                 pieces=pieces,
+                cover_file=cover,
             )
         )
     galleries.sort(key=lambda g: g.order)

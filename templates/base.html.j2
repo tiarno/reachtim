@@ -22,8 +22,7 @@
     <link rel="manifest" href="/static/icons/manifest.webmanifest" />
     <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="/feeds/all.atom.xml" />
 
-    {# Only the two faces used above the fold are preloaded. #}
-    <link rel="preload" href="/static/fonts/fraunces-display.woff2" as="font" type="font/woff2" crossorigin />
+    {# Only the face used above the fold is preloaded. #}
     <link rel="preload" href="/static/fonts/spectral-regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/static/css/site.css" />
     {% block head_extra %}{% endblock %}
@@ -35,7 +34,6 @@
     <header class="masthead">
       <a class="masthead__mark" href="/"{% if current == 'index' %} aria-current="page"{% endif %}>
         <span class="masthead__name">{{ site.title }}</span>
-        <span class="masthead__rule" aria-hidden="true">{% include "partials/_rule.svg" %}</span>
       </a>
       <nav class="masthead__nav" aria-label="Main">
         {% for lane in site.lanes %}

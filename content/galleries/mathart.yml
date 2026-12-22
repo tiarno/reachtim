@@ -4,6 +4,7 @@ dir: mathart
 mount: 1 / 1
 lane: art
 order: 2
+cover: lorenz-attractor.svg
 summary: >-
   Every one of these is a picture of an equation, a dynamical system, or some
   physical process behaving the way it does. I find it hard to look away from the

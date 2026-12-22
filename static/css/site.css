@@ -12,12 +12,6 @@
    ========================================================================== */
 
 @font-face {
-  font-family: "Fraunces";
-  src: url("/static/fonts/fraunces-display.woff2") format("woff2");
-  font-weight: 400 700;
-  font-display: swap;
-}
-@font-face {
   font-family: "Spectral";
   src: url("/static/fonts/spectral-regular.woff2") format("woff2");
   font-weight: 400;
@@ -64,7 +58,7 @@
 
   --accent: var(--teal);
 
-  --font-display: "Fraunces", Georgia, serif;
+  --font-display: "Spectral", Georgia, "Times New Roman", serif;
   --font-body: "Spectral", Georgia, "Times New Roman", serif;
   --font-mono: "Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
 
@@ -128,8 +122,7 @@ h3,
 h4 {
   font-family: var(--font-display);
   font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.012em;
+  line-height: 1.2;
   text-wrap: balance;
   margin: 0;
 }
@@ -154,22 +147,6 @@ h4 {
 .skip:focus {
   left: 0.5rem;
   top: 0.5rem;
-}
-
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin: 0 0 0.9rem;
-}
-.eyebrow a {
-  color: var(--accent);
-  text-decoration: none;
-}
-.eyebrow a:hover {
-  text-decoration: underline;
 }
 
 .tag {
@@ -204,24 +181,13 @@ h4 {
   font-family: var(--font-display);
   font-size: 1.15rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
 }
 
-.masthead__rule {
-  color: var(--line-strong);
-  display: inline-block;
-  width: 26px;
-}
-.masthead__mark:hover .masthead__rule {
-  color: var(--accent);
-}
 
 .masthead__nav {
   display: flex;
   gap: 1.4rem;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  letter-spacing: 0.05em;
+  font-size: 1rem;
 }
 
 .masthead__nav a {
@@ -267,7 +233,6 @@ main {
 .hero__name {
   font-size: clamp(1.9rem, 5vw, 2.9rem);
   font-weight: 600;
-  letter-spacing: -0.022em;
   line-height: 1.05;
   margin: 0 0 1.3rem;
 }
@@ -341,7 +306,6 @@ main {
   font-family: var(--font-display);
   font-size: 1.6rem;
   font-weight: 600;
-  letter-spacing: -0.018em;
 }
 
 .lane__tagline {
@@ -354,31 +318,14 @@ main {
   display: grid;
   gap: 0.3rem;
   margin-top: 0.35rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
   color: var(--muted);
-}
-.lane__item {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .lane__more {
   color: var(--accent);
-  letter-spacing: 0.06em;
 }
 
-.lane__enter {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  letter-spacing: 0.06em;
-  color: var(--accent);
-}
-.lane:hover .lane__enter span {
-  display: inline-block;
-  transform: translateX(3px);
-  transition: transform 180ms ease;
-}
 
 /* ------------------------------------------------------------- page headings */
 
@@ -411,7 +358,6 @@ main {
 
 .index {
   list-style: none;
-  counter-reset: row;
   margin: 0 auto;
   padding: 0 0 clamp(2rem, 6vw, 4rem);
   max-width: var(--measure-wide);
@@ -419,28 +365,18 @@ main {
 }
 
 .index__row {
-  counter-increment: row;
   border-bottom: 1px solid var(--line);
 }
 
 .index__link {
   display: grid;
-  grid-template-columns: 2.5rem 1fr;
-  gap: 0.15rem 1rem;
+  gap: 0.15rem;
   padding: 1.5rem var(--gutter);
   text-decoration: none;
   transition: background 150ms ease;
 }
 .index__link:hover {
   background: var(--surface);
-}
-.index__link::before {
-  content: counter(row, decimal-leading-zero);
-  grid-row: 1 / span 3;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--muted);
-  padding-top: 0.45rem;
 }
 
 .index__title {
@@ -495,6 +431,35 @@ main {
   background: var(--surface);
 }
 
+/* Cover image for a collection, on the Art index and the home page. One
+   shared 4:3 opening so the columns line up; the piece is letterboxed on a
+   mat, the same way the gallery plates show it, never cropped. */
+.collection__cover,
+.lane__cover {
+  --mat: 0.75rem;
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  background: var(--surface);
+  margin-bottom: 0.6rem;
+}
+.collection__cover img,
+.lane__cover img {
+  position: absolute;
+  top: var(--mat);
+  left: var(--mat);
+  width: calc(100% - 2 * var(--mat));
+  height: calc(100% - 2 * var(--mat));
+  object-fit: contain;
+}
+.lane__cover {
+  max-width: 16rem;
+}
+
+.pagehead__back {
+  margin: 0 0 0.9rem;
+}
+
 .collection__title {
   font-size: 1.32rem;
 }
@@ -511,9 +476,7 @@ main {
 
 .collection__meta {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: 0.9375rem;
   color: var(--accent);
 }
 
@@ -560,12 +523,10 @@ main {
 }
 
 .contents__label {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-weight: 600;
+  font-size: 0.9375rem;
   color: var(--muted);
-  margin: 0 0 0.7rem;
+  margin: 0 0 0.6rem;
 }
 
 .contents ol {
@@ -574,9 +535,12 @@ main {
   padding: 0;
   columns: 2;
   column-gap: 2.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.9;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.contents li {
+  break-inside: avoid;
+  padding-bottom: 0.25rem;
 }
 
 .contents a {
@@ -713,12 +677,8 @@ main {
   margin-bottom: 0;
 }
 .prose .note {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--brick);
-  font-weight: 400;
+  font-weight: 600;
 }
 
 .prose--narrow > * {
@@ -876,9 +836,7 @@ main {
 }
 
 .backlink {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  letter-spacing: 0.05em;
+  font-size: 0.9375rem;
   color: var(--muted);
   text-decoration: none;
 }
@@ -900,9 +858,7 @@ main {
   gap: 0.75rem 2rem;
   justify-content: space-between;
   align-items: baseline;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.03em;
+  font-size: 0.875rem;
 }
 
 .footer__who {
@@ -928,10 +884,6 @@ main {
 @media (max-width: 40rem) {
   .contents ol {
     columns: 1;
-  }
-  .index__link {
-    grid-template-columns: 1.75rem 1fr;
-    gap: 0.15rem 0.75rem;
   }
 }
 

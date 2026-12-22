@@ -1,11 +1,11 @@
 {% extends "base.html.j2" %}
+{% from "partials/_media.html.j2" import figure %}
 
 {% block meta_description %}{{ page.description }}{% endblock %}
 {% block body_attrs %} class="page-lane lane-{{ page.lane }}"{% endblock %}
 
 {% block content %}
 <header class="pagehead">
-  <p class="eyebrow">{{ page.title }}</p>
   <h1>{{ page.headline }}</h1>
   <div class="pagehead__lede">{{ page.body | safe }}</div>
 </header>
@@ -29,6 +29,9 @@
 <div class="collections">
   {% for gallery in galleries %}
   <a class="collection" href="{{ gallery.url }}">
+    <span class="collection__cover">
+      {{ figure(manifest, gallery.dir, gallery.cover, "(min-width: 62rem) 18rem, (min-width: 40rem) 30vw, 92vw") }}
+    </span>
     <h2 class="collection__title">{{ gallery.title }}</h2>
     <p class="collection__summary">{{ gallery.summary }}</p>
     <p class="collection__meta">{{ gallery.pieces | length }} piece{{ '' if gallery.pieces | length == 1 else 's' }}</p>
