@@ -1,7 +1,7 @@
 """Generate the favicon set and the social-card image.
 
-Both reuse the site's mark — ruled strokes tightening left to right — so the tab
-icon, the share card and the masthead are the same drawing at three sizes.
+The icons are six ruled strokes tightening left to right (the mark the masthead
+used to carry). The share card is type only, in the site's own faces.
 
     .venv/bin/python tools/make_icons.py
 """
@@ -91,23 +91,24 @@ def write_og_card() -> None:
     img = Image.new("RGB", (w, h), PAGE)
     d = ImageDraw.Draw(img)
 
-    title = load_font("fraunces-display.woff2", 82)
-    body = load_font("spectral-regular.woff2", 30)
-    meta = load_font("plexmono-regular.woff2", 23)
+    # Same faces as the site: Spectral throughout, semibold for the name.
+    title = load_font("spectral-semibold.woff2", 86)
+    body = load_font("spectral-regular.woff2", 32)
+    label = load_font("spectral-semibold.woff2", 28)
 
-    d.text((78, 150), "REACHTIM", font=meta, fill=MUTED)
+    d.text((78, 160), "reachtim", font=label, fill=MUTED)
     d.text((78, 214), "Tim Arnold", font=title, fill=INK)
     d.text(
-        (78, 330),
-        "Python, the insides of PDF and LaTeX,",
+        (78, 346),
+        "Security research, Python, the insides of PDF and LaTeX,",
         font=body,
         fill=MUTED,
     )
-    d.text((78, 372), "and a pile of pictures I made.", font=body, fill=MUTED)
+    d.text((78, 390), "and a pile of pictures I made.", font=body, fill=MUTED)
 
-    d.line([(78, 456), (1122, 456)], fill=(33, 30, 26, 40), width=1)
-    d.text((78, 482), "WRITING", font=meta, fill=TEAL)
-    d.text((236, 482), "PICTURES", font=meta, fill=OCHRE)
+    d.line([(78, 478), (1122, 478)], fill=(33, 30, 26, 40), width=1)
+    d.text((78, 504), "Technical", font=label, fill=TEAL)
+    d.text((78 + d.textlength("Technical", font=label) + 40, 504), "Art", font=label, fill=OCHRE)
 
     img.save(IMG / "og-default.png", optimize=True)
 
