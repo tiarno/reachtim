@@ -2,8 +2,9 @@ title: reachtim
 author: Tim Arnold
 base_url: https://reachtim.com
 description: >-
-  Tim Arnold — writing about Python, the insides of PDF and LaTeX, and keeping
-  servers honest, plus galleries of crystals, curves and folded colour.
+  Tim Arnold — writing about security research, Python, the insides of PDF and
+  LaTeX, and keeping servers honest, plus galleries of crystals, curves and
+  folded colour.
 locale: en
 
 # Both lanes are equal. Technical takes the teal accent, art the ochre.
@@ -12,7 +13,7 @@ lanes:
     label: Technical
     title: Technical
     accent: teal
-    tagline: Python, the insides of PDF and LaTeX, and watching servers.
+    tagline: Security research, hardware, Python, and the insides of PDF and LaTeX.
   - id: art
     label: Art
     title: Art
