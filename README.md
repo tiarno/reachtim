@@ -104,8 +104,7 @@ never cropped — they are centred in the opening.
 | Script | What it does | When to run |
 | --- | --- | --- |
 | `tools/optimize_assets.py` | Minifies SVGs in place, renders AVIF/WebP/JPEG derivatives, writes `static/img/manifest.json` | After adding or replacing any gallery image |
-| `tools/linefield.py` | Regenerates the small masthead mark into `templates/partials/` | Only if you change the mark |
-| `tools/make_icons.py` | Favicon set, web manifest, and the 1200×630 social card | Only if the mark or the headline changes |
+| `tools/make_icons.py` | Favicon set (a six-stroke mark), web manifest, and the 1200×630 social card set in Spectral | Only if the favicon or the card's text changes |
 | `tools/check_build.py` | Validates `dist/` | Before every upload |
 | `tools/normalize_frontmatter.py` | Converts Pelican `Key: value` headers to YAML frontmatter | Only when migrating more articles from the old blog |
 
@@ -131,7 +130,7 @@ Two things the build does that are easy to miss:
 Syntax highlighting is Pygments at build time; there is no client-side
 highlighter. KaTeX is self-hosted and loads only on pages with `math: true`.
 Fonts are self-hosted woff2. **The site makes no third-party requests at all** —
-the home page is 5 requests and about 76 KB over the wire, most of it font.
+the home page is 8 requests and about 87 KB over the wire, most of it font.
 
 ## Design
 
@@ -145,8 +144,18 @@ art side. Both are darkened well past their source values so that small text
 clears WCAG AA against this background — the same reason the Pygments comment
 colour is lighter than it looks like it should be against the code block.
 
-Ornament is deliberately minimal: a six-stroke mark beside the wordmark, and
-nothing else. Type carries the page.
+There is no ornament. Type carries the page: Spectral for headings and text,
+IBM Plex Mono only where the content is code or data (code, dates, tags,
+tables, diagram captions). Navigation, contents lists and captions are set in
+the text face, not as small-caps or monospace labels.
+
+Each collection on the Art page shows a cover image, and the Art section on
+the home page shows the first gallery's cover. A gallery's YAML can name its
+cover with `cover: <file>`; otherwise the first piece is used, and the build
+fails if `cover` names a file that is not one of the pieces.
+
+Article tables are wrapped in a `.table-wrap` box that scrolls sideways, so a
+wide table never widens the page on a phone.
 
 ## Open items
 

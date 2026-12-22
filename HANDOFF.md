@@ -1,6 +1,30 @@
 # Handoff
 
-## Latest Session — 2026-11-12
+## Latest Session — 2026-12-22
+
+Design cleanup against the generic-UI checklist (the `ui-smells` skill):
+
+- Fraunces dropped; Spectral sets headings and text. The font file, the
+  masthead mark (`templates/partials/_rule.svg`) and its generator
+  (`tools/linefield.py`) are deleted. The favicon keeps its six strokes,
+  drawn by `make_icons.py`.
+- Monospace limited to code and data: code, dates, tags, tables, diagram
+  captions. Small-caps labels, the row numbers on the Technical list and the
+  "Enter" links are gone.
+- Collections on the Art page and the Art section on home show cover images
+  (`cover:` key in gallery YAML, else the first piece).
+- Social card regenerated in Spectral; copy names security research.
+- Article meta no longer repeats the category as a tag.
+- Tables scroll inside a `.table-wrap` box on phones.
+- About and 404 text aligns with the page heading.
+- Unused `--citron` colour removed.
+
+Open: missing URLs get the server's bare openresty 404, not `404.html`.
+Porkbun's static-hosting docs say nothing about custom error pages, and
+`.htaccess` does not apply (the server is nginx). Ask Porkbun support;
+mathart.app has the same gap.
+
+## Previous Session — 2026-11-12
 
 Maintenance only; no new content. Live site matches `master` byte for byte
 (every HTML and XML page compared after deploy).
@@ -30,8 +54,10 @@ Maintenance only; no new content. Live site matches `master` byte for byte
   test (five cases: first deploy, no-op, same-length edit, dry run, resume
   after failure).
 
-Still open: `qpdf.sourceforge.net` (project moved to GitHub) and the old
-`shop.oreilly.com` link in the 2014–2015 articles are worth a manual look.
+Checked 2026-12-22: `qpdf.sourceforge.net` redirects to `qpdf.sourceforge.io`
+and loads; the `shop.oreilly.com` link redirects to the book's
+`oreilly.com/library/view/` page, which refuses scripted requests, so it
+still needs one click in a browser.
 
 ---
 
@@ -49,7 +75,7 @@ with placeholder copy; it is now a Python-generated static site, deployed.
   previous session's one-off Node converter had been thrown away; conversion is
   now part of the build. See `README.md` for architecture and authoring.
 - **Design** — warm light page, dark ink type, Fraunces / Spectral / IBM Plex
-  Mono self-hosted. Built dark around a generated line field first; Tim asked
+  Mono self-hosted (Fraunces dropped 2026-12-22). Built dark around a generated line field first; Tim asked
   for light, less line-drawing emphasis and a more personal voice, so the field
   and lane motifs are gone, all copy is first person, and only a six-stroke
   masthead mark remains.
