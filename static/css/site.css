@@ -634,10 +634,14 @@ main {
   background: var(--surface);
 }
 
+.prose .table-wrap {
+  overflow-x: auto;
+  margin-bottom: 1.4rem;
+}
 .prose table {
   border-collapse: collapse;
   width: 100%;
-  margin: 0 auto 1.4rem;
+  margin: 0;
   font-size: 0.9375rem;
 }
 .prose th,
@@ -681,8 +685,12 @@ main {
   font-weight: 600;
 }
 
-.prose--narrow > * {
+/* Narrow pages (About, 404): the text starts where the heading starts.
+   Two classes, so it outranks `.prose p` and friends, which centre. */
+.prose.prose--narrow > * {
   max-width: var(--measure);
+  margin-left: 0;
+  margin-right: 0;
 }
 
 .prose code {
@@ -833,6 +841,12 @@ main {
   max-width: var(--measure-wide);
   margin: 0 auto;
   padding: clamp(1.25rem, 4vw, 2.25rem) var(--gutter);
+}
+/* Inside an article the gutter is already applied once; a second one would
+   push the back link in past the heading. */
+.article .article__foot {
+  padding-left: 0;
+  padding-right: 0;
 }
 
 .backlink {

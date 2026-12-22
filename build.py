@@ -194,6 +194,9 @@ def render_body(md: markdown.Markdown, text: str) -> tuple[str, list[dict]]:
     html = md.convert(TOC_NOISE.sub("", text))
     html = HEADING_TAG.sub(lambda m: f"<{m[1]}h{min(int(m[2]) + 1, 6)}", html)
     html = html.replace(LEGACY_IMAGE_PREFIX, BLOG_IMAGE_PATH)
+    # A table wider than a phone screen would widen the whole page. The
+    # wrapper scrolls sideways instead, and the table keeps its full width.
+    html = html.replace("<table", '<div class="table-wrap"><table').replace("</table>", "</table></div>")
     return html, flatten_toc(getattr(md, "toc_tokens", []))
 
 

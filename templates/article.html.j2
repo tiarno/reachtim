@@ -30,8 +30,10 @@
     <p class="article__meta">
       <time datetime="{{ page.date.isoformat() }}">{{ page.date | datefmt }}</time>
       <span class="tag">{{ page.category }}</span>
-      {% if page.tags %}
-      <span class="article__tags">{{ page.tags | join(' · ') }}</span>
+      {# The category is shown just before; don't repeat it as a tag. #}
+      {% set tags = page.tags | reject('equalto', page.category) | list %}
+      {% if tags %}
+      <span class="article__tags">{{ tags | join(' · ') }}</span>
       {% endif %}
     </p>
   </header>
